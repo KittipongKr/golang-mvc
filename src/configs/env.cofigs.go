@@ -12,7 +12,7 @@ var Cfgs *Configs
 
 func LoadEnv() error {
 	if err := godotenv.Load(); err != nil {
-		return err
+		log.Println(err)
 	}
 
 	cretential, err := strconv.ParseBool(os.Getenv("ALLOW_CRETENTIALS"))
