@@ -1,0 +1,6 @@
+version: "2"
+authtoken: 2wfMxET3q2PB1XT5okAc3lfnQeL_6UAxHYpp2dtV2g17juD9z
+tunnels:
+  fiber:
+    addr: fiber-app:5000
+    proto: http

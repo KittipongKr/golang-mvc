@@ -9,18 +9,20 @@ services:
     depends_on:
       - mongo
       - redis
+    env_file:
+      - .env
     environment:
       FIBER_HOST: "0.0.0.0"
       FIBER_PORT: "5000"
+      MONGO_HOST: "mongo"
+      MONGO_PORT: "27017"
+      MONGO_BASE: "workshop"
+      REDIS_HOST: "redis"
+      REDIS_PORT: "6379"
       ALLOW_ORIGIN: "*"
       ALLOW_HEADER: "Origin,Content-Type,Accept,Authorization"
       ALLOW_METHOD: "GET,POST,PUT,DELETE,OPTIONS"
       ALLOW_CREDENTIALS: "false"
-      MONGO_HOST: "0.0.0.0"
-      MONGO_PORT: "27017"
-      MONGO_BASE: "workshop"
-      REDIS_HOST: "0.0.0.0"
-      REDIS_PORT: "6379"
       HMAC_SECRET: "OCaWmIUTFS5Bw2byuuCL5fZBAfCXC3Nn"
 
   mongo:
@@ -30,6 +32,7 @@ services:
       - "37017:27017"
     volumes:
       - mongo_data:/data/db
+    command: ["mongod", "--quiet", "--logpath=/data/db/mongod.log"]
 
   redis:
     image: redis:7
@@ -38,6 +41,18 @@ services:
       - "36379:6379"
     volumes:
       - redis_data:/data
+
+  ngrok:
+    image: ngrok/ngrok:latest
+    container_name: ngrok
+    depends_on:
+      - fiber-app
+    volumes:
+      - ./ng_config.yml:/etc/ng_config.yml
+      - ./ng_entrypoint.sh:/ng_entrypoint.sh
+    entrypoint: ["/bin/sh", "/ng_entrypoint.sh"]
+    ports:
+      - "4040:4040"
 
 volumes:
   mongo_data:
