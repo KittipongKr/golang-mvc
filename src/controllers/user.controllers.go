@@ -37,13 +37,7 @@ func CreateUserEndpoint(c *fiber.Ctx) error {
 func GetUserEndpoint(c *fiber.Ctx) error {
 	resp := []m.User{}
 
-	if err := mongodb.Collections.Users.
-		Find(
-			context.Background(),
-			bson.M{}).
-		All(
-			&resp,
-		); err != nil {
+	if err := mongodb.Collections.Users.Find(context.Background(), bson.M{}).All(&resp); err != nil {
 		return utils.Err(c, errs.ErrInternalServer)
 	}
 
