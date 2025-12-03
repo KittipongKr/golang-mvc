@@ -3,8 +3,8 @@ package mongodb
 import (
 	"time"
 
-	"github.com/qiniu/qmgo"
 	"go.mongodb.org/mongo-driver/bson/primitive"
+	"go.mongodb.org/mongo-driver/mongo"
 )
 
 type BaseDocument interface {
@@ -12,7 +12,7 @@ type BaseDocument interface {
 }
 
 type MongoCollections struct {
-	Users *qmgo.Collection
+	Users *mongo.Collection
 }
 
 type BaseCollection struct {

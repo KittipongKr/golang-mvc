@@ -1,7 +1,7 @@
 package routes
 
 import (
-	"go-mvc/pkg/middlewares"
+	m "go-mvc/pkg/middlewares"
 	cfg "go-mvc/src/configs"
 	c "go-mvc/src/controllers"
 
@@ -30,7 +30,7 @@ func Routes(servcfg *cfg.FiberCfg, allowcfg *cfg.AllowedCfg) *FiberServer {
 			{
 				auth.Post("/", c.AuthEndpoint)
 				auth.Get("/",
-					middlewares.AuthToken(),
+					m.AuthToken(),
 					c.UserParamsEndpoint)
 			}
 			users := v1.Group("/users")
@@ -38,11 +38,8 @@ func Routes(servcfg *cfg.FiberCfg, allowcfg *cfg.AllowedCfg) *FiberServer {
 				users.Post("/", c.CreateUserEndpoint)
 				users.Get("/", c.GetUserEndpoint)
 				users.Get("/:id", c.GetUserByIdEndpoint)
-				users.Put("/:id", c.UpdateUserEndpoint)
-				users.Delete("/:id", c.DeleteUserEndpoint)
 			}
 		}
-
 	}
 
 	return &FiberServer{

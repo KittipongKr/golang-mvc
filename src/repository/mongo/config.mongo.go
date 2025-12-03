@@ -4,10 +4,12 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"go-mvc/pkg/logs"
 	cfg "go-mvc/src/configs"
 	"log"
 
-	"github.com/qiniu/qmgo"
+	"go.mongodb.org/mongo-driver/mongo"
+	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
 var Collections *MongoCollections
@@ -19,13 +21,12 @@ func Connect(cfg *cfg.MongoCfg) error {
 
 	ctx := context.Background()
 	uri := fmt.Sprintf("mongodb://%s:%s", cfg.MongoHost, cfg.MongoPort)
-	client, err := qmgo.NewClient(ctx, &qmgo.Config{
-		Uri: uri,
-	})
+	clientOptions := options.Client().ApplyURI(uri)
+	client, err := mongo.Connect(ctx, clientOptions)
 	if err != nil {
+		logs.Error(err)
 		return err
 	}
-
 	db := client.Database(cfg.MongoBase)
 	Collections = &MongoCollections{
 		Users: db.Collection("users"),

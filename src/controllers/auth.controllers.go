@@ -28,16 +28,10 @@ func AuthEndpoint(c *fiber.Ctx) error {
 	}
 
 	user := &m.User{}
-	if err := mongodb.Collections.Users.
-		Find(
-			context.Background(),
-			bson.M{
-				"email":    body.Email,
-				"password": body.Password,
-			}).
-		One(
-			&user,
-		); err != nil {
+	if err := mongodb.Collections.Users.FindOne(context.Background(), bson.M{
+		"email":    body.Email,
+		"password": body.Password,
+	}).Decode(user); err != nil {
 		logs.Error(err)
 		return utils.Err(c, errs.ErrUnauthorized)
 	}

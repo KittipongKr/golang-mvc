@@ -10,7 +10,6 @@ import (
 	mongodb "go-mvc/src/repository/mongo"
 
 	"github.com/gofiber/fiber/v2"
-	"github.com/gofiber/fiber/v2/log"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
 )
@@ -37,7 +36,13 @@ func CreateUserEndpoint(c *fiber.Ctx) error {
 func GetUserEndpoint(c *fiber.Ctx) error {
 	resp := []m.User{}
 
-	if err := mongodb.Collections.Users.Find(context.Background(), bson.M{}).All(&resp); err != nil {
+	ctx := context.Background()
+	cursor, err := mongodb.Collections.Users.Find(ctx, bson.M{})
+	if err != nil {
+		return utils.Err(c, errs.ErrInternalServer)
+	}
+
+	if err := cursor.All(ctx, &resp); err != nil {
 		return utils.Err(c, errs.ErrInternalServer)
 	}
 
@@ -55,73 +60,10 @@ func GetUserByIdEndpoint(c *fiber.Ctx) error {
 	}
 
 	resp := &m.User{}
-	if err := mongodb.Collections.Users.
-		Find(
-			context.Background(),
-			bson.M{"_id": objID}).
-		One(
-			&resp,
-		); err != nil {
+	ctx := context.Background()
+	if err := mongodb.Collections.Users.FindOne(ctx, bson.M{"_id": objID}).Decode(resp); err != nil {
 		return utils.Err(c, errs.ErrInternalServer)
 	}
 
 	return utils.Ok(c, resp)
-}
-
-func UpdateUserEndpoint(c *fiber.Ctx) error {
-	id := c.Params("id")
-	if id == "" {
-		logs.Error(errs.ErrMissingParams)
-		return utils.Err(c, errs.ErrMissingParams)
-	}
-
-	objID, err := primitive.ObjectIDFromHex(id)
-	if err != nil {
-		log.Error(err)
-		return utils.Err(c, errs.ErrBadRequest)
-	}
-
-	body := &m.User{}
-	if err := c.BodyParser(body); err != nil {
-		logs.Error(err)
-		return utils.Err(c, errs.ErrBadRequest)
-	}
-
-	body.SetUpdateMeta()
-	if err := mongodb.Collections.Users.
-		UpdateOne(
-			context.Background(),
-			bson.M{"_id": objID},
-			bson.M{"$set": body},
-		); err != nil {
-		logs.Error(err)
-		return utils.Err(c, errs.ErrInternalServer)
-	}
-
-	return utils.Ok(c, "success update user")
-}
-
-func DeleteUserEndpoint(c *fiber.Ctx) error {
-	id := c.Params("id")
-	if id == "" {
-		log.Error(errs.ErrMissingParams)
-		return utils.Err(c, errs.ErrMissingParams)
-	}
-
-	objID, err := primitive.ObjectIDFromHex(id)
-	if err != nil {
-		logs.Error(err)
-		return utils.Err(c, errs.ErrBadRequest)
-	}
-
-	if err := mongodb.Collections.Users.
-		Remove(
-			context.Background(),
-			bson.M{"_id": objID},
-		); err != nil {
-		logs.Error(err)
-		return utils.Err(c, errs.ErrInternalServer)
-	}
-
-	return utils.Ok(c, "success delete user")
 }

@@ -11,7 +11,7 @@ import (
 var Cfgs *Configs
 
 func LoadEnv() error {
-	if err := godotenv.Load(); err != nil {
+	if err := godotenv.Load(".env.example"); err != nil {
 		log.Println(err)
 	}
 
