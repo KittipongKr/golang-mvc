@@ -23,3 +23,12 @@ func Err(c *fiber.Ctx, errs e.App) error {
 		"code":    errs.StatusCode,
 	})
 }
+
+func Created(c *fiber.Ctx, data interface{}) error {
+	return c.Status(fiber.StatusCreated).JSON(fiber.Map{
+		"status":  "success",
+		"data":    data,
+		"message": nil,
+		"code":    fiber.StatusCreated,
+	})
+}

@@ -1,0 +1,15 @@
+# คัดลอกเป็น config.loc.yaml แล้วแก้ค่า (config.*.yaml ถูก ignore เพราะมี secret)
+server:
+  host: 127.0.0.1
+  port: 8080
+
+postgres:
+  host: 127.0.0.1
+  port: 35432
+  user: tutorman
+  password: change-me
+  db: tutorman
+
+auth:
+  jwt_secret: change-me-to-a-random-string-of-at-least-32-chars   # เช่น openssl rand -hex 32
+  access_ttl: 1h

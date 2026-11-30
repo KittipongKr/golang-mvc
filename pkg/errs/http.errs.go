@@ -7,6 +7,9 @@ type App struct {
 	StatusCode int
 }
 
+// Error ทำให้ App ใช้เป็น error ได้ (service คืน errs.ErrNotFound ฯลฯ ได้ตรง ๆ และเทียบด้วย errors.Is)
+func (e App) Error() string { return e.Message }
+
 var (
 	// 5xx - Server Errors
 	ErrInternalServer     = App{"Internal Server Error", http.StatusInternalServerError}

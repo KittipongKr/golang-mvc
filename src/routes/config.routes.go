@@ -1,54 +1,72 @@
 package routes
 
 import (
-	m "go-mvc/pkg/middlewares"
-	cfg "go-mvc/src/configs"
-	c "go-mvc/src/controllers"
+	configs "go-mvc/src/configs"
+	"go-mvc/src/infra/postgres"
+	"go-mvc/src/modules/auth"
+	"go-mvc/src/modules/users"
 
 	"github.com/gofiber/fiber/v2"
-	"github.com/gofiber/fiber/v2/middleware/cors"
 	"github.com/gofiber/fiber/v2/middleware/logger"
 )
 
-func Routes(servcfg *cfg.FiberCfg, allowcfg *cfg.AllowedCfg) *FiberServer {
+// Routes ประกอบ dependency ของแต่ละ module แล้วผูก route (ต้อง postgres.Connect สำเร็จก่อน)
+func Routes(conf *configs.Config) (*FiberServer, error) {
+	tokens, err := auth.NewTokenIssuer(conf.Auth.JWTSecret, conf.Auth.AccessTTL)
+	if err != nil {
+		return nil, err
+	}
+
 	app := fiber.New()
 
-	app.Use(cors.New(cors.Config{
-		AllowOrigins:     allowcfg.AllowOrigin,
-		AllowHeaders:     allowcfg.AllowHeader,
-		AllowMethods:     allowcfg.AllowMethod,
-		AllowCredentials: allowcfg.AllowCretentials,
-	}))
+	// app.Use(cors.New(cors.Config{
+	// 	AllowOrigins:     allowcfg.AllowOrigin,
+	// 	AllowHeaders:     allowcfg.AllowHeader,
+	// 	AllowMethods:     allowcfg.AllowMethod,
+	// 	AllowCredentials: allowcfg.AllowCretentials,
+	// }))
 
 	app.Use(logger.New())
 
 	api := app.Group("/api")
 	{
-		v1 := api.Group("/v1")
+		webview := api.Group("/webview")
 		{
-			auth := v1.Group("/auth")
+			v1 := webview.Group("/v1")
 			{
-				auth.Post("/", c.AuthEndpoint)
-				auth.Get("/",
-					m.AuthToken(),
-					c.UserParamsEndpoint)
+
+				usersSvc := users.NewService(users.NewPgRepository(postgres.DB()))
+
+				auth.RegisterRoutes(
+					v1,
+					auth.NewController(auth.NewService(usersSvc, tokens)),
+				)
+
+				users.RegisterRoutes(
+					v1,
+					users.NewController(),
+				)
 			}
-			users := v1.Group("/users")
+
+		}
+
+		thirdparty := api.Group("/thirdparty")
+		{
+			v1 := thirdparty.Group("/v1")
 			{
-				users.Post("/", c.CreateUserEndpoint)
-				users.Get("/", c.GetUserEndpoint)
-				users.Get("/:id", c.GetUserByIdEndpoint)
+				_ = v1
 			}
 		}
+
 	}
 
 	return &FiberServer{
 		application: app,
 		address: &Server{
-			Host: servcfg.Host,
-			Port: servcfg.Port,
+			Host: conf.Fiber.Host,
+			Port: conf.Fiber.Port,
 		},
-	}
+	}, nil
 }
 
 func Launch(srv *FiberServer) error {
